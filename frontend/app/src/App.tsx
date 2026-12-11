@@ -11,7 +11,7 @@ function App() {
         <UjRecept/>
         <Receptek/>
       </article>
-      <footer>Készítette: Gubek Veronika</footer>
+      <footer>GraphQL-változat: Kovács Kevin</footer>
     </>
   )
 }

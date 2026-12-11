@@ -1,31 +1,56 @@
-import type { receptType } from "../types/ReceptType";
+import type { receptType, UjRecept } from "../types/ReceptType";
+import { GRAPHQL_URL } from "./graphql";
 
-const API_URL='http://127.0.0.1:8000/api/receptek'
+export async function getReceptek(): Promise<receptType[]> {
+  const query = `
+    query Receptek { receptek { id nev kat_id leiras kep_eleresi_ut } }
+  `;
 
-export function getReceptek() {
-    return fetch(API_URL)
-        .then((response) => {
-            if (!response.ok) {
-                throw new Error("Failed to fetch receptek");
-            }
-            return response.json() as Promise<receptType[]>
-        })
-        
+  const response = await fetch(GRAPHQL_URL, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Accept: "application/json" },
+    body: JSON.stringify({ query }),
+  });
+
+  if (!response.ok) throw new Error("Sikertelen GraphQL-kérés.");
+  const json = await response.json();
+  if (json.errors?.length) throw new Error(json.errors[0].message);
+
+  return json.data.receptek;
 }
 
-export function postRecept(ujRecept: receptType) {
-    return fetch(API_URL, {
-        method: "POST",
-        headers: {
-            "Content-Type": "application/json",
-            "Accept": "application/json"
-        },
-        body: JSON.stringify(ujRecept)
-    })
-        .then((response) => {
-            if (!response.ok) {
-                throw new Error("Failed to post recept");
-            }
-            return response.json() as Promise<receptType>
-        })
+export async function postRecept(ujRecept: UjRecept): Promise<receptType> {
+  const mutation = `
+    mutation UjRecept($input: ReceptInput!) {
+      createRecept(input: $input) { id nev kat_id leiras kep_eleresi_ut }
+    }
+  `;
+
+  const response = await fetch(GRAPHQL_URL, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Accept: "application/json" },
+    body: JSON.stringify({ query: mutation, variables: { input: ujRecept } }),
+  });
+
+  if (!response.ok) throw new Error("Sikertelen GraphQL-kérés.");
+  const json = await response.json();
+  if (json.errors?.length) throw new Error(json.errors[0].message);
+
+  return json.data.createRecept;
+}
+
+export async function deleteRecept(id: number): Promise<void> {
+  const mutation = `
+    mutation ReceptTorles($id: ID!) { deleteRecept(id: $id) }
+  `;
+
+  const response = await fetch(GRAPHQL_URL, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Accept: "application/json" },
+    body: JSON.stringify({ query: mutation, variables: { id } }),
+  });
+
+  if (!response.ok) throw new Error("Sikertelen GraphQL-kérés.");
+  const json = await response.json();
+  if (json.errors?.length) throw new Error(json.errors[0].message);
 }

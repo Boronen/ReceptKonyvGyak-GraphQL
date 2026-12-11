@@ -3,7 +3,7 @@ import { postRecept } from "../services/ReceptService";
 import { useReceptContext } from "../contexts/ReceptekContext";
 
 export function UjRecept() {
-    const { receptekLista, setReceptekLista, kategoriakLista } = useReceptContext()
+    const { setReceptekLista, kategoriakLista } = useReceptContext()
 
     const [nev, setNev] = useState("")
     const [katId, setKatId] = useState(0)
@@ -19,11 +19,11 @@ export function UjRecept() {
         }
         postRecept({ nev, kat_id: katId, leiras, kep_eleresi_ut: kep })
             .then((ujRecept) => {
-                setReceptekLista([...receptekLista, ujRecept])
+                setReceptekLista(previous => [...previous, ujRecept])
                 setUzenet("Sikeres mentés!")
             })
-            .catch(() => {
-                setUzenet("Hiba a mentés során!")
+            .catch((error: Error) => {
+                setUzenet(error.message)
             })
     }
 

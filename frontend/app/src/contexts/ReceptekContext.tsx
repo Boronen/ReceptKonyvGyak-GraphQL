@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useState, type Dispatch, type SetStateAction, type ReactNode } from "react";
 import type { receptType } from "../types/ReceptType";
 import { getReceptek } from "../services/ReceptService";
 import type { kategoriaType } from "../types/kategoriaTypes";
@@ -6,7 +6,7 @@ import { getKategoriak } from "../services/KategoriaServices";
 
 interface ReceptContextType{
     receptekLista: receptType[],
-    setReceptekLista: (lista: receptType[]) => void,
+    setReceptekLista: Dispatch<SetStateAction<receptType[]>>,
     kategoriakLista: kategoriaType[],
     load:boolean,
     error:string|null;
@@ -20,29 +20,15 @@ export function ReceptProvider({children}:{children: ReactNode}){
     const [load, setLoad]=useState<boolean>(true)
     const [error, setError]=useState<string | null>(null)
 
-    useEffect(()=>{
-        getReceptek().then(data => {
-            setReceptekLista(data),
-            setError(null)
-        })
-        .catch(()=>{
-            setError("Nem sikerült betölteni az adatokat!")
-        })
-        .finally(()=>{
-            setLoad(false)
-        })
-    }, []) /* mellekhatasokat kezeli */
-
-    useEffect(()=>{
-        getKategoriak().then(data => {
-            setKategoriakLista(data)
-        })
-        .catch(()=>{
-            setError("Nem sikerült betölteni az adatokat!")
-        })
+    useEffect(() => {
+        Promise.all([getReceptek(), getKategoriak()])
+            .then(([receptek, kategoriak]) => {
+                setReceptekLista(receptek)
+                setKategoriakLista(kategoriak)
+            })
+            .catch((problem: Error) => setError(problem.message))
+            .finally(() => setLoad(false))
     }, [])
-    
-
     return(
         <ReceptContext.Provider value={{receptekLista, setReceptekLista, kategoriakLista, load, error}}>
             {children}
