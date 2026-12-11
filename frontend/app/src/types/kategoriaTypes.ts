@@ -1,6 +1,5 @@
-
 //id, nev
 export interface kategoriaType {
-    id: number,
-    nev: string
+  id: number;
+  nev: string;
 }

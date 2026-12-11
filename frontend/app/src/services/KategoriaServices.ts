@@ -2,8 +2,13 @@ import type { kategoriaType } from "../types/kategoriaTypes";
 import { GRAPHQL_URL } from "./graphql";
 
 export async function getKategoriak(): Promise<kategoriaType[]> {
-  const query = `
-    query Kategoriak { kategoriak { id nev } }
+  const query = /* GraphQL */ `
+    query Kategoriak {
+      kategoriak {
+        id
+        nev
+      }
+    }
   `;
 
   const response = await fetch(GRAPHQL_URL, {
@@ -12,9 +17,13 @@ export async function getKategoriak(): Promise<kategoriaType[]> {
     body: JSON.stringify({ query }),
   });
 
-  if (!response.ok) throw new Error("Sikertelen GraphQL-kérés.");
+  if (!response.ok) {
+    throw new Error("Sikertelen GraphQL-kérés.");
+  }
   const json = await response.json();
-  if (json.errors?.length) throw new Error(json.errors[0].message);
+  if (json.errors?.length) {
+    throw new Error(json.errors[0].message);
+  }
 
   return json.data.kategoriak;
 }

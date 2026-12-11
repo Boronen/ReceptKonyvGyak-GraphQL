@@ -1,26 +1,31 @@
-type Kategoria { id: Int!, nev: String! }
+type Kategoria {
+    id: Int!
+    nev: String!
+}
 
 type Recept {
-  id: Int!
-  nev: String!
-  kat_id: Int!
-  leiras: String!
-  kep_eleresi_ut: String!
+    id: Int!
+    nev: String!
+    kat_id: Int!
+    leiras: String!
+    kep_eleresi_ut: String!
 }
 
 input ReceptInput {
-  nev: String! @rules(apply: ["required", "max:255"])
-  kat_id: Int! @rules(apply: ["exists:kategoriaks,id"])
-  leiras: String! @rules(apply: ["required", "max:255"])
-  kep_eleresi_ut: String! @rules(apply: ["required", "max:255"])
+    nev: String! @rules(apply: ["required", "max:255"])
+    kat_id: Int! @rules(apply: ["exists:kategoriaks,id"])
+    leiras: String! @rules(apply: ["required", "max:255"])
+    kep_eleresi_ut: String! @rules(apply: ["required", "max:255"])
 }
 
 type Query {
-  receptek: [Recept!]! @all(model: "App\\Models\\Receptek")
-  kategoriak: [Kategoria!]! @all(model: "App\\Models\\Kategoriak")
+    receptek: [Recept!]! @all(model: "App\\Models\\Receptek")
+    kategoriak: [Kategoria!]! @all(model: "App\\Models\\Kategoriak")
 }
 
 type Mutation {
-  createRecept(input: ReceptInput! @spread): Recept! @create(model: "App\\Models\\Receptek")
-  deleteRecept(id: ID!): Boolean! @field(resolver: "App\\GraphQL\\DeleteRecept")
+    createRecept(input: ReceptInput! @spread): Recept!
+        @create(model: "App\\Models\\Receptek")
+    deleteRecept(id: ID!): Boolean!
+        @field(resolver: "App\\GraphQL\\DeleteRecept")
 }
